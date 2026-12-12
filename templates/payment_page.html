@@ -1,0 +1,77 @@
+{% extends 'master.html' %}
+
+{% block title %}Complete Payment | Fluffy Treats Bakers{% endblock %}
+
+{% block content %}
+
+<div class="container narrow-container">
+    <div class="pay-card">
+
+        <h2 class="mpesa-heading">Review Your Order</h2>
+
+        <div class="summary-box">
+            <strong>Order Summary</strong>
+
+            <p>
+                <strong>Cake:</strong> {{ order.quantity }} x {{ order.cake_name }}
+            </p>
+
+            <p><strong>Flavour:</strong> {{ order.flavor }}</p>
+
+            <p><strong>Occasion:</strong> {{ order.occasion }}</p>
+
+            {% if order.cake_inscription %}
+                <p><strong>Inscription:</strong> {{ order.cake_inscription }}</p>
+            {% endif %}
+
+            <hr>
+
+            <strong>Customer Details</strong>
+
+            <p><strong>Name:</strong> {{ order.customer_name }}</p>
+            <p><strong>Phone:</strong> {{ order.phone_number }}</p>
+
+            <hr>
+
+            <strong>Delivery Details</strong>
+
+            <p>
+                <strong>Method:</strong>
+                {% if order.delivery_choice == 'PICKUP' %}
+                    Bakery Pickup
+                {% else %}
+                    Doorstep Delivery
+                {% endif %}
+            </p>
+
+            {% if order.delivery_choice == 'DELIVERY' %}
+                <p><strong>Address:</strong> {{ order.delivery_address }}</p>
+            {% endif %}
+
+            <p><strong>Preferred Date:</strong> {{ order.delivery_date }}</p>
+            <p><strong>Preferred Time:</strong> {{ order.delivery_time }}</p>
+
+            <h3 class="mpesa-total">
+                Total Amount: KES {{ order.total_amount }}
+            </h3>
+        </div>
+
+        <div class="payment-actions my-4">
+
+            <a href="{% url 'order_page' %}" class="btn cancel-payment-page">
+                Cancel
+            </a>
+
+            <form method="POST" action="{% url 'payment' %}">
+                {% csrf_token %}
+                <button type="submit" class="mpesa-btn">
+                    Pay via M-Pesa
+                </button>
+            </form>
+
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

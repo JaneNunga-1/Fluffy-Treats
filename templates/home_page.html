@@ -1,0 +1,227 @@
+
+{% extends "master.html" %}
+{% load static %}
+
+{% block title %}Fluffy Treats | Home{% endblock %}
+
+{% block content %}
+
+<!-- HERO SECTION -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center g-5">
+
+            <div class="col-lg-6 hero-text">
+
+                <span class="hero-tagline">
+                    BAKED BY US,CRAVED BY YOU
+                </span>
+
+                <h1 class="hero-heading">
+                    A little sweetness for every celebration.
+                </h1>
+
+                <p class="hero-description">
+                    Freshly baked with love, crafted with care,
+                    and designed to make your special moments
+                    even sweeter.
+                </p>
+
+                <p class="hero-description">
+                    From timeless favourites to delightful creations,
+                    discover cakes made to bring people together
+                    and make every occasion memorable.
+                </p>
+
+                <a href="{% url 'menu_page' %}"
+                   class="btn bakery-btn rounded-pill px-4 py-2 mt-2">
+                    Explore Our Menu
+                    <i class="bi bi-arrow-right ms-2"></i>
+                </a>
+
+            </div>
+
+
+            <div class="col-lg-6">
+                <div class="hero-image-wrapper">
+
+                    <img src="{% static 'images/whiteforest.png' %}"
+                         class="hero-image"
+                         alt="White Forest cake from Fluffy Treats">
+
+                    <div class="hero-image-caption">
+                        <span>Baked By Us,Craved By You</span>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- CAKE CATALOGUE -->
+
+
+
+
+<script>
+    const scroller = document.getElementById('cakeScroller');
+    const leftBtn = document.getElementById('arrowLeft');
+    const rightBtn = document.getElementById('arrowRight');
+
+    const step = () => {
+        const card = scroller.querySelector('.cake-card');
+        return card.offsetWidth + 20;
+    };
+
+    leftBtn.addEventListener('click', () => {
+        scroller.scrollBy({
+            left: -step(),
+            behavior: 'smooth'
+        });
+    });
+
+    rightBtn.addEventListener('click', () => {
+        scroller.scrollBy({
+            left: step(),
+            behavior: 'smooth'
+        });
+    });
+</script>
+
+{% endblock %}
+
+{#{% extends "master.html" %}#}
+{#{% load static %}#}
+{#{% block title %}Fluffy Treats{% endblock %}#}
+{##}
+{#{% block content %}#}
+{#    <div class="home-page ">#}
+{#        <div class="container my-4">#}
+{#            <h1 class="brand-name-home h-4">Fluffy Treats</h1>#}
+{#            <p class="fst-italic ">Baked By Us, Craved By You</p>#}
+{#            <p class="mb-4 py-5">At Fluffy Treats, we bake with love, passion and attention to detail, creating delicious#}
+{#                treats that make every celebration special and every moment sweeter.</p>#}
+{#        </div>#}
+{##}
+{##}
+{#        <div class="container my-4 mt-4 cake-carousel pd-5">#}
+{#            <button type="button" class="arrow-btn arrow-left" id="arrowLeft" aria-label="Previous">&#10094;</button>#}
+{##}
+{#            <div class="cake-scroller" id="cakeScroller">#}
+{#                < we have two sets of images so that when the first image moves to the left we have another one like it#}
+{#                doesnt appear blank#}
+{#                <!-- FIRST SET OF 10 CAKE CARDS -->#}
+{#                <div class="card cake-card rounded-4 shadow-sm overflow-hidden">#}
+{#                    <img src="{% static 'images/blackforest.png' %}" class="card-img-top cake-img"#}
+{#                         alt="Black Forest Cake">#}
+{#                    <div class="card-body text-center">#}
+{#                        <h5 class="card-title">Black Forest</h5>#}
+{#                        <a href="{% url 'order_page' %}" class="btn btn-dark btn-sm rounded-pill px-3">Order Now</a>#}
+{#                    </div>#}
+{#                </div>#}
+{##}
+{#                <div class="card cake-card rounded-4 shadow-sm overflow-hidden">#}
+{#                    <img src="{% static 'images/whiteforest.png' %}" class="card-img-top cake-img"#}
+{#                         alt="White Forest Cake">#}
+{#                    <div class="card-body text-center">#}
+{#                        <h5 class="card-title">White Forest</h5>#}
+{#                        <a href="{% url 'order_page' %}" class="btn btn-dark btn-sm rounded-pill px-3">Order Now</a>#}
+{#                    </div>#}
+{#                </div>#}
+{##}
+{#                <div class="card cake-card rounded-4 shadow-sm overflow-hidden">#}
+{#                    <img src="{% static 'images/redvelvet.png' %}" class="card-img-top cake-img" alt="Red Velvet Cake">#}
+{#                    <div class="card-body text-center">#}
+{#                        <h5 class="card-title">Red Velvet</h5>#}
+{#                        <a href="{% url 'order_page' %}" class="btn btn-dark btn-sm rounded-pill px-3">Order Now</a>#}
+{#                    </div>#}
+{#                </div>#}
+{##}
+{#                <div class="card cake-card rounded-4 shadow-sm overflow-hidden">#}
+{#                    <img src="{% static 'images/chocolatefudge.png' %}" class="card-img-top cake-img"#}
+{#                         alt="Chocolate Fudge Cake">#}
+{#                    <div class="card-body text-center">#}
+{#                        <h5 class="card-title">Chocolate Fudge</h5>#}
+{#                        <a href="{% url 'order_page' %}" class="btn btn-dark btn-sm rounded-pill px-3">Order Now</a>#}
+{#                    </div>#}
+{#                </div>#}
+{##}
+{#                <div class="card cake-card rounded-4 shadow-sm overflow-hidden">#}
+{#                    <img src="{% static 'images/vanilla.png' %}" class="card-img-top cake-img"#}
+{#                         alt="Vanilla Sponge Cake">#}
+{#                    <div class="card-body text-center">#}
+{#                        <h5 class="card-title">Vanilla Sponge</h5>#}
+{#                        <a href="{% url 'order_page' %}" class="btn btn-dark btn-sm rounded-pill px-3">Order Now</a>#}
+{#                    </div>#}
+{#                </div>#}
+{##}
+{#                <div class="card cake-card rounded-4 shadow-sm overflow-hidden">#}
+{#                    <img src="{% static 'images/blueberry.png' %}" class="card-img-top cake-img" alt="Blueberry Cake">#}
+{#                    <div class="card-body text-center">#}
+{#                        <h5 class="card-title">Blueberry</h5>#}
+{#                        <a href="{% url 'order_page' %}" class="btn btn-dark btn-sm rounded-pill px-3">Order Now</a>#}
+{#                    </div>#}
+{#                </div>#}
+{##}
+{#                <div class="card cake-card rounded-4 shadow-sm overflow-hidden">#}
+{#                    <img src="{% static 'images/strawberry.png' %}" class="card-img-top cake-img" alt="Strawberry Cake">#}
+{#                    <div class="card-body text-center">#}
+{#                        <h5 class="card-title">Strawberry</h5>#}
+{#                        <a href="{% url 'order_page' %}" class="btn btn-dark btn-sm rounded-pill px-3">Order Now</a>#}
+{#                    </div>#}
+{#                </div>#}
+{##}
+{#                <div class="card cake-card rounded-4 shadow-sm overflow-hidden">#}
+{#                    <img src="{% static 'images/passion.png' %}" class="card-img-top cake-img" alt="Passion Cake">#}
+{#                    <div class="card-body text-center">#}
+{#                        <h5 class="card-title">Passion</h5>#}
+{#                        <a href="{% url 'order_page' %}" class="btn btn-dark btn-sm rounded-pill px-3">Order Now</a>#}
+{#                    </div>#}
+{#                </div>#}
+{##}
+{#                <div class="card cake-card rounded-4 shadow-sm overflow-hidden">#}
+{#                    <img src="{% static 'images/fruit.png' %}" class="card-img-top cake-img" alt="Fruit Cake">#}
+{#                    <div class="card-body text-center">#}
+{#                        <h5 class="card-title">Fruit Cake</h5>#}
+{#                        <a href="{% url 'order_page' %}" class="btn btn-dark btn-sm rounded-pill px-3">Order Now</a>#}
+{#                    </div>#}
+{#                </div>#}
+{##}
+{#                <div class="card cake-card rounded-4 shadow-sm overflow-hidden">#}
+{#                    <img src="{% static 'images/carrot.png' %}" class="card-img-top cake-img" alt="Carrot Cake">#}
+{#                    <div class="card-body text-center">#}
+{#                        <h5 class="card-title">Carrot Cake</h5>#}
+{#                        <a href="{% url 'order_page' %}" class="btn btn-dark btn-sm rounded-pill px-3">Order Now</a>#}
+{#                    </div>#}
+{##}
+{#                </div>#}
+{##}
+{#                <button type="button" class="arrow-btn arrow-right" id="arrowRight" aria-label="Next">&#10095;</button>#}
+{#            </div>#}
+{#        </div>#}
+{# <div class="container text-center mb-5">#}
+{#        <a href="{% url 'order_page' %}" class="btn btn-make-order btn-lg rounded-pill px-5 py-3">#}
+{#            Make an Order#}
+{#        </a>#}
+{#    </div>#}
+{##}
+{##}
+{#        <script>#}
+{#            const scroller = document.getElementById('cakeScroller');#}
+{#            const leftBtn = document.getElementById('arrowLeft');#}
+{#            const rightBtn = document.getElementById('arrowRight');#}
+{#            const step = () => scroller.querySelector('.cake-card').offsetWidth + 16;#}
+{##}
+{#            leftBtn.addEventListener('click', () => {#}
+{#                scroller.scrollLeft -= step();#}
+{#            });#}
+{#            rightBtn.addEventListener('click', () => {#}
+{#                scroller.scrollLeft += step();#}
+{#            });#}
+{#        </script>#}
+{#    </div>#}
+{##}
+{#{% endblock %}#}

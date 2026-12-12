@@ -1,0 +1,390 @@
+{% extends 'master.html' %}
+
+{% block title %}Staff Dashboard | Fluffy Treats Bakers{% endblock %}
+
+{% block content %}
+
+    {# Display success and error messages #}
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show"
+                 role="alert">
+
+                {{ message }}
+
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <section class="dashboard-section">
+
+        <div class="dashboard-container">
+
+            {# Welcome and logout section #}
+            <div class="d-flex justify-content-between align-items-center mb-4">
+
+                <div>
+                    <h2>Welcome, {{ request.user.username }}!</h2>
+
+                    {% if is_owner %}
+                        <p>Owner / Administrator Dashboard</p>
+
+                    {% elif is_senior_staff %}
+                        <p>Senior Staff Dashboard</p>
+
+                    {% elif is_general_staff %}
+                        <p>General Staff Dashboard</p>
+                    {% endif %}
+                </div>
+
+                <a href="{% url 'staff_logout' %}"
+                   class="logout-button btn ">
+                    Logout
+                </a>
+
+            </div>
+
+
+            {# Product Management - Owner and Senior Staff only #}
+            {% if can_manage_products %}
+
+                <section class="product-management mt-5">
+
+                    <h3>Product Management</h3>
+
+                    <p>
+                        Add new cake sizes, set prices and manage available stock.
+                    </p>
+
+                    <form method="POST" action="{% url 'add_cake' %}">
+
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+
+                            <label class="form-label">Cake Size</label>
+
+                            <select name="size" class="form-select" required>
+
+                                <option value="">Select cake size</option>
+
+                                <option value="0.5KG">0.5 Kg (Small)</option>
+
+                                <option value="1KG">1 Kg (Standard)</option>
+
+                                <option value="1.5KG">1.5 Kg (Medium)</option>
+
+                                <option value="2KG">2 Kg (Large)</option>
+
+                                <option value="3KG">3 Kg (Party Size)</option>
+
+                                <option value="5KG">5 Kg (Event / Wedding)</option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="mb-3">
+
+                            <label class="form-label">Price (KES)</label>
+
+                            <input type="number"
+                                   name="price"
+                                   class="form-control"
+                                   min="1"
+                                   step="0.01"
+                                   required>
+
+                        </div>
+
+
+                        <div class="mb-3">
+
+                            <label class="form-label">Available Stock</label>
+
+                            <input type="number"
+                                   name="in_stock"
+                                   class="form-control"
+                                   min="0"
+                                   value="10"
+                                   required>
+
+                        </div>
+
+
+                        <button type="submit" class="btn add-cake-size-button">
+                            Add Cake Size
+                        </button>
+
+                    </form>
+
+                    <hr class="my-4">
+
+                    <h4>Registered Cake Sizes</h4>
+
+                    <div class="table-responsive">
+
+                        <table class="table align-middle">
+
+                            <thead>
+                            <tr>
+                                <th>Cake Size</th>
+                                <th>Price (KES)</th>
+                                <th>Available Stock</th>
+                                <th>Action</th>
+                            </tr>
+                            </thead>
+
+                            <tbody>
+
+                            {% for cake in cakes %}
+
+                                <tr>
+
+                                    <td>{{ cake.get_size_display }}</td>
+
+                                    <td>{{ cake.price|floatformat:2 }}</td>
+
+                                    <td>{{ cake.in_stock }}</td>
+
+                                    <td>
+                                        <a href="{% url 'edit_cake' cake.id %}"
+                                           class="btn btn-sm btn-dark">
+                                            Edit
+                                        </a>
+                                    </td>
+
+                                </tr>
+
+                            {% empty %}
+
+                                <tr>
+                                    <td colspan="4">
+                                        No cake sizes have been registered yet.
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+
+                </section>
+
+            {% endif %}
+
+
+            {# Dashboard Statistics #}
+            <div class="dashboard-stats">
+
+                <div class="stat-card">
+
+                    <h6>Total Orders</h6>
+
+                    <h3>{{ total_orders }}</h3>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <h6>Pending Baking</h6>
+
+                    <h3>{{ pending_baking }}</h3>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <h6>Ready Orders</h6>
+
+                    <h3>{{ ready_orders }}</h3>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <h6>Total Revenue</h6>
+
+                    <h3>KES {{ total_revenue|floatformat:2 }}</h3>
+
+                </div>
+
+            </div>
+
+
+            {# Customer Orders Section #}
+            <div class="orders-table-section">
+
+                <h4>Customer Orders</h4>
+
+                {% if orders %}
+
+                    <div class="table-responsive">
+
+                        <table class="table align-middle">
+
+                            <thead>
+
+                            <tr>
+
+                                <th>Order</th>
+
+                                <th>Customer</th>
+
+                                <th>Phone</th>
+
+                                <th>Cake Details</th>
+
+                                <th>Delivery</th>
+
+                                <th>Total</th>
+
+                                <th>Status</th>
+
+                                <th>Update</th>
+
+                            </tr>
+
+                            </thead>
+
+
+                            <tbody>
+
+                            {% for order in orders %}
+
+                                <tr>
+
+                                    <td>#{{ order.id }}</td>
+
+
+                                    <td>{{ order.customer_name }}</td>
+
+
+                                    <td>{{ order.phone_number }}</td>
+
+
+                                    <td>
+
+                                        {% for item in order.items.all %}
+
+                                            {{ item.quantity }} × {{ item.flavor }}
+
+                                            <br>
+
+                                            {{ item.cake.get_size_display }}
+
+                                            <br>
+
+                                        {% endfor %}
+
+                                    </td>
+
+
+                                    <td>
+
+                                        {{ order.get_delivery_choice_display }}
+
+                                        <br>
+
+                                        {{ order.delivery_date|date:"d M Y"|default:"Not specified" }}
+
+                                        <br>
+
+                                        {{ order.delivery_time|time:"h:i A"|default:"Not specified" }}
+
+                                    </td>
+
+
+                                    <td>
+
+                                        KES {{ order.total_amount|floatformat:2 }}
+
+                                    </td>
+
+
+                                    <td>
+
+                                        {{ order.get_status_display }}
+
+                                    </td>
+
+
+                                    <td>
+
+                                        <form method="POST"
+                                              action="{% url 'update_order_status' order.id %}">
+
+                                            {% csrf_token %}
+
+                                            <select name="status"
+                                                    class="form-select mb-2">
+
+                                                {% for value, label in status_choices %}
+
+                                                    <option value="{{ value }}"
+                                                            {% if order.status == value %}selected{% endif %}>
+
+                                                        {{ label }}
+
+                                                    </option>
+
+                                                {% endfor %}
+
+                                            </select>
+
+
+                                            <button type="submit"
+                                                    class="update-button">
+
+                                                Update
+
+                                            </button>
+
+                                        </form>
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+
+                {% else %}
+
+                    <div class="empty-dashboard">
+
+                        <h5>No orders yet</h5>
+
+                        <p>
+                            Customer orders will appear here once placed.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </section>
+
+{% endblock %}
+

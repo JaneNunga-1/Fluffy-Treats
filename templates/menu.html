@@ -1,0 +1,88 @@
+
+{% extends 'master.html' %}
+{% load static %}
+
+{% block content %}
+
+<section class="menu-section container py-5">
+
+    <div class="text-center mb-5">
+        <h1>Our Delicious Collection</h1>
+        <p>Discover your favourite flavours, freshly baked with love.</p>
+    </div>
+
+    <div class="row g-4">
+
+        {% for flavor in flavors %}
+
+        <div class="col-md-6 col-lg-4">
+
+            <div class="cake-card">
+
+                {% if flavor.name == "Black Forest" or flavor.name == "Blackforest Cake" or flavor.name == "Black Forest Cake" %}
+                    <img src="{% static 'images/blackforest.png' %}" alt="{{ flavor.name }}">
+
+                {% elif flavor.name == "White Forest" or flavor.name == "White Forest Cake" %}
+                    <img src="{% static 'images/whiteforest.png' %}" alt="{{ flavor.name }}">
+
+                {% elif flavor.name == "Red Velvet" or flavor.name == "Red Velvet Cake" %}
+                    <img src="{% static 'images/redvelvet.png' %}" alt="{{ flavor.name }}">
+
+                {% elif flavor.name == "Chocolate Fudge" or flavor.name == "Chocolate Fudge Cake" %}
+                    <img src="{% static 'images/chocolatefudge.png' %}" alt="{{ flavor.name }}">
+
+                {% elif flavor.name == "Vanilla Sponge" or flavor.name == "Vanilla Sponge Cake" %}
+                    <img src="{% static 'images/vanilla.png' %}" alt="{{ flavor.name }}">
+
+                {% elif flavor.name == "Carrot Cake" or flavor.name == "Carrot" %}
+                    <img src="{% static 'images/carrot.png' %}" alt="{{ flavor.name }}">
+
+                {% elif flavor.name == "Strawberry Cake" or flavor.name == "Strawberry" %}
+                    <img src="{% static 'images/strawberry.png' %}" alt="{{ flavor.name }}">
+
+                {% elif flavor.name == "Blueberry Cake" or flavor.name == "Blueberry" %}
+                    <img src="{% static 'images/blueberry.png' %}" alt="{{ flavor.name }}">
+
+                {% elif flavor.name == "Passion Cake" or flavor.name == "Passion" %}
+                    <img src="{% static 'images/passion.png' %}" alt="{{ flavor.name }}">
+
+                {% elif flavor.name == "Fruit Cake" or flavor.name == "Fruit" %}
+                    <img src="{% static 'images/fruit.png' %}" alt="{{ flavor.name }}">
+
+                {% else %}
+                    <div class="cake-image-placeholder">
+                        <span>{{ flavor.name }}</span>
+                    </div>
+                {% endif %}
+
+                <div class="cake-card-body">
+
+                    <h4>{{ flavor.name }}</h4>
+
+                    <p>{{ flavor.description|default:"Freshly baked with love." }}</p>
+
+                    <a href="{% url 'order_page' %}?flavor={{ flavor.id }}"
+                       class="btn btn-order">
+                        Order Now
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="col-12 text-center">
+            <h4>No cakes available at the moment.</h4>
+            <p>Please check back soon.</p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

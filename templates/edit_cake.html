@@ -1,0 +1,73 @@
+
+{% extends 'master.html' %}
+
+{% block title %}Edit Cake | Fluffy Treats Bakers{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-section">
+
+    <div class="dashboard-container">
+
+        <h2>Edit Cake Details</h2>
+
+        <p>Update the cake price and available stock.</p>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <div class="mb-3">
+
+                <label class="form-label">Cake Size</label>
+
+                <input type="text"
+                       class="form-control"
+                       value="{{ cake.get_size_display }}"
+                       readonly>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label class="form-label">Price (KES)</label>
+
+                <input type="number"
+                       name="price"
+                       class="form-control"
+                       value="{{ cake.price }}"
+                       min="1"
+                       step="0.01"
+                       required>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label class="form-label">Available Stock</label>
+
+                <input type="number"
+                       name="in_stock"
+                       class="form-control"
+                       value="{{ cake.in_stock }}"
+                       min="0"
+                       required>
+
+            </div>
+
+            <button type="submit" class="btn save-changes-button">
+                Save Changes
+            </button>
+
+            <a href="{% url 'staff_dashboard' %}"
+               class="btn cancel-button">
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends 'master.html' %}
+
+{% block title %}My Orders | Fluffy Treats Bakers{% endblock %}
+
+{% block content %}
+
+    <section class="container py-5">
+
+        <div class="text-center mb-5">
+            <h2>My Orders</h2>
+            <p>Keep track of your delicious orders with Fluffy Treats.</p>
+        </div>
+
+        {% if my_orders %}
+
+            {% for order in my_orders %}
+
+                <div class="card mb-4 shadow-sm">
+
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <strong>Order #{{ order.id }}</strong>
+
+                        <span class="badge bg-secondary">
+                    {{ order.get_status_display }}
+                </span>
+                    </div>
+
+                    <div class="card-body">
+
+                        <p><strong>Customer:</strong> {{ order.customer_name }}</p>
+
+                        <p><strong>Phone:</strong> {{ order.phone_number }}</p>
+
+                        <p><strong>Payment:</strong>
+                            {% if order.is_paid %}
+                                Paid
+                            {% else %}
+                                Not Paid
+                            {% endif %}
+                        </p>
+
+                        <hr>
+
+                        <h5>Order Details</h5>
+
+                        {% for item in order.items.all %}
+
+                            <div class="mb-3">
+                                <p><strong>Cake size:</strong>
+                                    {{ item.cake.get_size_display }}
+                                </p>
+
+                                <p><strong>Flavour:</strong>
+                                    {{ item.flavor.name }}
+                                </p>
+
+                                <p><strong>Occasion:</strong>
+                                    {{ item.get_occasion_display }}
+                                </p>
+
+                                <p><strong>Quantity:</strong>
+                                    {{ item.quantity }}
+                                </p>
+
+                                {% if item.cake_inscription %}
+                                    <p><strong>Inscription:</strong>
+                                        {{ item.cake_inscription }}
+                                    </p>
+                                {% endif %}
+
+                                <p><strong>Subtotal:</strong>
+                                    KSh {{ item.subtotal|floatformat:2 }}
+                                </p>
+                            </div>
+
+                        {% endfor %}
+
+                        <hr>
+
+                        <p><strong>Delivery method:</strong>
+                            {{ order.get_delivery_choice_display }}
+                        </p>
+
+                        {% if order.delivery_choice == 'DELIVERY' %}
+                            <p><strong>Delivery address:</strong>
+                                {{ order.delivery_address }}
+                            </p>
+                        {% endif %}
+
+                        <p><strong>Preferred date:</strong>
+                            {{ order.delivery_date|date:"d M Y" }}
+                        </p>
+
+                        <p><strong>Preferred time:</strong>
+                            {{ order.delivery_time|time:"h:i A" }}
+                        </p>
+
+                        <h5 class="mt-3">
+                            Total: KSh {{ order.total_amount|floatformat:2 }}
+                        </h5>
+
+                        <small class="text-muted">
+                            Ordered on {{ order.created_at|date:"d M Y, h:i A" }}
+                        </small>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="text-center py-5">
+                <h4>You haven't placed any orders yet.</h4>
+                <p>Your favourite cake is waiting for you!</p>
+
+                <a href="{% url 'menu_page' %}" class="btn explore-menu-button mt-3">
+                    Explore Our Menu
+                </a>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+{% endblock %}

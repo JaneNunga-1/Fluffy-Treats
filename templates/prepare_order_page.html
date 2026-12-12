@@ -1,0 +1,143 @@
+{% extends 'master.html' %}
+
+{% block title %} Place Your Order | Fluffy Treats Bakers{% endblock %}
+{#This shows the order form the one u fill  for your order#}
+{% block content %}
+
+
+
+    <section class="order-section">
+        <div class="order-container">
+
+            <h2 class="order-heading">Place Your Order</h2>
+
+            <p class="order-description">
+                Every cake tells a story. Let us bake yours.
+            </p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-danger">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST" action="{% url 'prepare_order' %}">
+                {% csrf_token %}
+
+                <h5 class="section-title">Your Cake Selection</h5>
+                {#cake size#}
+                <div class="mb-3">
+                    <label class="form-label">Cake Size</label>
+                    <select name="cake_id" class="form-select" required>
+                        <option value="">Choose your cake size</option>
+                        {% for cake in cakes %}
+                            <option value="{{ cake.id }}">
+                                {{ cake.get_size_display }} - KES {{ cake.price }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {# flavor section#}
+
+                <div class="mb-3">
+                    <label class="form-label">Cake Flavour</label>
+
+                    <select name="flavor" class="form-select" required>
+                        <option value="">Choose your flavour</option>
+
+                        {% for flavor in flavors %}
+                            <option value="{{ flavor.id }}"
+                                    {% if selected_flavor == flavor.id|stringformat:"s" %}selected{% endif %}>
+                                {{ flavor.name }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+
+                <div class="mb-3">
+                    <label class="form-label">Occasion</label>
+                    <select name="occasion" class="form-select" required>
+                        {% for value, label in occasions %}
+                            <option value="{{ value }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Quantity</label>
+                        <input type="number" name="quantity"
+                               class="form-control" min="1" value="1" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Cake Inscription</label>
+                        <input type="text" name="cake_inscription"
+                               class="form-control"
+                               placeholder="e.g. Happy Birthday Jane">
+                    </div>
+                </div>
+
+                <h5 class="section-title">Customer Details</h5>
+
+                <div class="mb-3">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" name="customer_name"
+                           class="form-control" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Phone Number</label>
+                    <input type="tel" name="phone_number"
+                           class="form-control"
+                           placeholder="0712345678"
+                           maxlength="10" required>
+                </div>
+
+                <h5 class="section-title">Delivery Details</h5>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Preferred Date</label>
+                        <input type="date" name="delivery_date"
+                               class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Preferred Time</label>
+                        <input type="time" name="delivery_time"
+                               class="form-control" required>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Delivery Option</label>
+                    <select name="delivery_choice" class="form-select" required>
+                        <option value="PICKUP">Bakery Pickup</option>
+                        <option value="DELIVERY">Doorstep Delivery</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Delivery Address</label>
+                    <textarea name="delivery_address"
+                              class="form-control" rows="3"
+                              placeholder="Enter your address if you selected doorstep delivery"></textarea>
+                    <small class="text-muted">
+                        Only required for doorstep delivery.
+                    </small>
+                </div>
+
+                <button type="submit" class="order-button">
+                    Continue to Payment
+                </button>
+
+            </form>
+        </div>
+    </section>
+
+{% endblock %}
