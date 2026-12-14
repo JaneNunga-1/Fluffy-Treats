@@ -148,13 +148,15 @@ class OrderItem(models.Model):
     def __str__(self):
         return f"{self.quantity}x {self.flavor} ({self.cake.get_size_display()})"
 
+
 class Payment(models.Model):
-        mid = models.CharField(max_length=100, unique=True)
-        cid = models.CharField(max_length=100, unique=True)
-        phone = models.CharField(max_length=20, null=True)
-        status = models.BooleanField(default=False)
-        amount = models.PositiveIntegerField(default=0)
-        code = models.CharField(max_length=20, null=True, blank=True)
-        created_at = models.DateTimeField(auto_now_add=True)
-        updated_at = models.DateTimeField(auto_now=True)
-        order_data = models.JSONField(default=dict, blank=True)
+    mid = models.CharField(max_length=100, unique=True)
+    cid = models.CharField(max_length=100, unique=True)
+    phone = models.CharField(max_length=20, null=True)
+    status = models.BooleanField(default=False)
+    amount = models.PositiveIntegerField(default=0)
+    code = models.CharField(max_length=20, null=True, blank=True)
+    result_code = models.IntegerField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    order_data = models.JSONField(default=dict, blank=True)

@@ -1,3 +1,4 @@
+
 {% extends 'master.html' %}
 
 {% block title %}Complete Payment | Fluffy Treats Bakers{% endblock %}
@@ -29,7 +30,7 @@
             <strong>Customer Details</strong>
 
             <p><strong>Name:</strong> {{ order.customer_name }}</p>
-            <p><strong>Phone:</strong> {{ order.phone_number }}</p>
+            <p><strong>Contact Phone:</strong> {{ order.phone_number }}</p>
 
             <hr>
 
@@ -64,6 +65,27 @@
 
             <form method="POST" action="{% url 'payment' %}">
                 {% csrf_token %}
+
+                <div class="mb-3">
+                    <label class="form-label">
+                        M-Pesa Payment Number
+                    </label>
+
+                    <input
+                        type="tel"
+                        name="mpesa_phone_number"
+                        class="form-control"
+                        value="{{ order.phone_number }}"
+                        placeholder="0712345678"
+                        maxlength="13"
+                        required
+                    >
+
+                    <small class="text-muted">
+                        Enter the phone number that should receive the M-Pesa payment prompt.
+                    </small>
+                </div>
+
                 <button type="submit" class="mpesa-btn">
                     Pay via M-Pesa
                 </button>

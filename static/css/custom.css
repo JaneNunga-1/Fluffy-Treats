@@ -692,11 +692,140 @@ main {
     border: var(--bakery-mpesa);
     color: var(--bakery-white);
 }
-.mpesa-btn:hover{
+
+.mpesa-btn:hover {
     background: #4f974f;
     color: var(--bakery-white);
 
 }
+
+.payment-processing-section {
+    min-height: 65vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 60px 20px;
+    background: #faf8f5;
+}
+
+.payment-processing-card {
+    width: 100%;
+    max-width: 520px;
+    background: #ffffff;
+    padding: 50px 35px;
+    border-radius: 18px;
+    text-align: center;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+}
+
+.payment-icon {
+    font-size: 55px;
+    color: #a77b59;
+    margin-bottom: 20px;
+}
+
+.payment-processing-card h2 {
+    font-family: "IBM Plex Serif", serif;
+    font-size: 27px;
+    color: #49372f;
+    margin-bottom: 15px;
+}
+
+.payment-description {
+    font-size: 15px;
+    color: #81756e;
+    line-height: 1.8;
+    margin-bottom: 25px;
+}
+
+.payment-loader {
+    width: 43px;
+    height: 43px;
+    border: 4px solid #eee7e1;
+    border-top: 4px solid #a77b59;
+    border-radius: 50%;
+    margin: 25px auto;
+    animation: paymentSpin 1s linear infinite;
+}
+
+@keyframes paymentSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.payment-status {
+    font-size: 14px;
+    font-weight: 600;
+    color: #a77b59;
+    margin-bottom: 25px;
+}
+
+.payment-success {
+    color: #398653;
+    line-height: 1.7;
+}
+
+.payment-success i {
+    color: #398653;
+}
+
+.redirect-message {
+    font-size: 13px;
+    color: #81756e;
+    margin-top: 15px;
+}
+
+.payment-failure {
+    color: #b94a48;
+    line-height: 1.7;
+}
+
+.payment-back-btn {
+    display: inline-block;
+    margin-top: 15px;
+    padding: 11px 25px;
+    background:var(--bakery-espresso);
+    color: white;
+    text-decoration: none;
+    border-radius: 50px;
+    transition: 0.3s ease;
+}
+
+.payment-back-btn:hover {
+    background: var(--bakery-choco);
+    color: white;
+}
+
+.payment-note {
+    border-top: 1px solid #eee7e1;
+    margin-top: 30px;
+    padding-top: 20px;
+    color: #81756e;
+    font-size: 12px;
+}
+
+.payment-note i {
+    color: #398653;
+    margin-right: 5px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+@media (max-width: 576px) {
+
+    .payment-processing-card {
+        padding: 35px 22px;
+    }
+
+    .payment-processing-card h2 {
+        font-size: 23px;
+    }
+
+}
+
 
 /* MY ORDERS PAGE-My order page shows the orders u have made */
 

@@ -12,6 +12,13 @@ urlpatterns = [
 
     path('payment/', views.payment_page, name='payment_page'),
     path('make-payment/', views.make_payment, name='payment'),
+
+    path(
+        'payment-processing/<int:payment_id>/',views.payment_processing_page,name='payment_processing'),
+
+    path(
+        'payment-status/<int:payment_id>/',views.check_payment_status,name='payment_status'),
+
     path('initiate/', views.initiate, name='initiate'),
     path('callback/', views.callback, name='callback'),
     path('my-orders/', views.my_orders_page, name='cart'),

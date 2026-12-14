@@ -1,0 +1,160 @@
+{% extends 'master.html' %}
+{% load static %}
+
+{% block title %}Payment Processing | Fluffy Treats{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'css/custom.css' %}">
+
+<section class="payment-processing-section">
+
+    <div class="payment-processing-card">
+
+        <div class="payment-icon" id="paymentIcon">
+            <i class="bi bi-phone"></i>
+        </div>
+
+        <h2 id="paymentTitle">Complete Your M-Pesa Payment</h2>
+
+        <p class="payment-description" id="paymentMessage">
+            An M-Pesa payment prompt has been sent to your phone.
+            Please check your phone and complete the payment.
+        </p>
+
+        <div class="payment-loader" id="paymentLoader"></div>
+
+        <p class="payment-status" id="paymentStatus">
+            Waiting for payment confirmation...
+        </p>
+
+        <div class="payment-failure hidden" id="paymentFailure">
+
+            <p>
+                We could not confirm your payment.
+                Please check your M-Pesa messages before trying again.
+            </p>
+
+            <a href="{% url 'payment_page' %}" class="payment-back-btn">
+                Return to Payment
+            </a>
+
+        </div>
+
+        <div class="payment-success hidden" id="paymentSuccess">
+
+            <p>
+                Your payment has been received successfully.
+                Your order is being prepared.
+            </p>
+
+            <p class="redirect-message">
+                Taking you to My Orders...
+            </p>
+
+        </div>
+
+        <div class="payment-note">
+            <i class="bi bi-shield-check"></i>
+            Your payment is confirmed securely through M-Pesa.
+        </div>
+
+    </div>
+
+</section>
+
+<script>
+    const statusUrl = "{% url 'payment_status' payment.id %}";
+
+    let checkingPayment = false;
+    let paymentFinished = false;
+
+    async function checkPayment() {
+
+        if (checkingPayment || paymentFinished) {
+            return;
+        }
+
+        checkingPayment = true;
+
+        try {
+
+            const response = await fetch(statusUrl);
+
+            if (!response.ok) {
+                throw new Error('Unable to check payment status.');
+            }
+
+            const data = await response.json();
+
+            if (data.status === 'success') {
+
+                paymentFinished = true;
+
+                document.getElementById('paymentIcon').innerHTML =
+                    '<i class="bi bi-check-circle-fill"></i>';
+
+                document.getElementById('paymentTitle').textContent =
+                    'Payment Successful!';
+
+                document.getElementById('paymentMessage').textContent =
+                    'Thank you for choosing Fluffy Treats Bakers.';
+
+                document.getElementById('paymentLoader').classList.add('hidden');
+
+                document.getElementById('paymentStatus').classList.add('hidden');
+
+                document.getElementById('paymentSuccess').classList.remove('hidden');
+
+                setTimeout(function () {
+                    window.location.href = data.redirect_url;
+                }, 2000);
+
+            }
+
+            else if (data.status === 'failed') {
+
+                paymentFinished = true;
+
+                document.getElementById('paymentIcon').innerHTML =
+                    '<i class="bi bi-exclamation-circle-fill"></i>';
+
+                document.getElementById('paymentTitle').textContent =
+                    'Payment Unsuccessful';
+
+                document.getElementById('paymentMessage').textContent =
+                    'Unfortunately, your payment could not be completed.';
+
+                document.getElementById('paymentLoader').classList.add('hidden');
+
+                document.getElementById('paymentStatus').classList.add('hidden');
+
+                document.getElementById('paymentFailure').classList.remove('hidden');
+
+            }
+
+        } catch (error) {
+
+            console.log('Payment status check:', error.message);
+
+        }
+
+        checkingPayment = false;
+    }
+
+    checkPayment();
+
+    const paymentChecker = setInterval(function () {
+
+        if (paymentFinished) {
+            clearInterval(paymentChecker);
+            return;
+        }
+
+        checkPayment();
+
+    }, 3000);
+
+</script>
+
+{% endblock %}

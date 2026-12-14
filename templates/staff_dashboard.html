@@ -41,7 +41,7 @@
                 </div>
 
                 <a href="{% url 'staff_logout' %}"
-                   class="logout-button btn ">
+                   class="logout-button btn">
                     Logout
                 </a>
 
@@ -131,12 +131,12 @@
                         <table class="table align-middle">
 
                             <thead>
-                            <tr>
-                                <th>Cake Size</th>
-                                <th>Price (KES)</th>
-                                <th>Available Stock</th>
-                                <th>Action</th>
-                            </tr>
+                                <tr>
+                                    <th>Cake Size</th>
+                                    <th>Price (KES)</th>
+                                    <th>Available Stock</th>
+                                    <th>Action</th>
+                                </tr>
                             </thead>
 
                             <tbody>
@@ -186,38 +186,28 @@
             <div class="dashboard-stats">
 
                 <div class="stat-card">
-
                     <h6>Total Orders</h6>
-
                     <h3>{{ total_orders }}</h3>
-
                 </div>
 
-
                 <div class="stat-card">
-
                     <h6>Pending Baking</h6>
-
                     <h3>{{ pending_baking }}</h3>
-
                 </div>
 
-
                 <div class="stat-card">
-
                     <h6>Ready Orders</h6>
-
                     <h3>{{ ready_orders }}</h3>
-
                 </div>
 
+                <div class="stat-card">
+                    <h6>Completed Orders</h6>
+                    <h3>{{ completed_orders }}</h3>
+                </div>
 
                 <div class="stat-card">
-
                     <h6>Total Revenue</h6>
-
                     <h3>KES {{ total_revenue|floatformat:2 }}</h3>
-
                 </div>
 
             </div>
@@ -236,25 +226,25 @@
 
                             <thead>
 
-                            <tr>
+                                <tr>
 
-                                <th>Order</th>
+                                    <th>Order</th>
 
-                                <th>Customer</th>
+                                    <th>Customer</th>
 
-                                <th>Phone</th>
+                                    <th>Phone</th>
 
-                                <th>Cake Details</th>
+                                    <th>Cake Details</th>
 
-                                <th>Delivery</th>
+                                    <th>Delivery</th>
 
-                                <th>Total</th>
+                                    <th>Total</th>
 
-                                <th>Status</th>
+                                    <th>Status</th>
 
-                                <th>Update</th>
+                                    <th>Update</th>
 
-                            </tr>
+                                </tr>
 
                             </thead>
 
@@ -267,12 +257,9 @@
 
                                     <td>#{{ order.id }}</td>
 
-
                                     <td>{{ order.customer_name }}</td>
 
-
                                     <td>{{ order.phone_number }}</td>
-
 
                                     <td>
 
@@ -387,4 +374,3 @@
     </section>
 
 {% endblock %}
-
