@@ -35,9 +35,14 @@ SECRET_KEY = 'django-insecure-!u@ay$5g__d%bl45l$&sa7!-*ga9ua7$cw03b_d!*sxo!^wo=z
 DEBUG = True
 
 ALLOWED_HOSTS = [
-    'freehand-goggles-jubilant.ngrok-free.dev'
+    'freehand-goggles-jubilant.ngrok-free.dev',
+    'localhost',
+    '127.0.0.1',
 ]
 
+CSRF_TRUSTED_ORIGINS = [
+    'https://freehand-goggles-jubilant.ngrok-free.dev',
+]
 # Application definition
 
 INSTALLED_APPS = [

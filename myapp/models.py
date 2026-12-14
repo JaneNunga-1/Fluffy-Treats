@@ -157,3 +157,4 @@ class Payment(models.Model):
         code = models.CharField(max_length=20, null=True, blank=True)
         created_at = models.DateTimeField(auto_now_add=True)
         updated_at = models.DateTimeField(auto_now=True)
+        order_data = models.JSONField(default=dict, blank=True)

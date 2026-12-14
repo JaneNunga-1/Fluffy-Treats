@@ -9,8 +9,9 @@ urlpatterns = [
     path('', views.home_page, name='home_page'),
     path('order/', views.order_page, name='order_page'),
     path('prepare-order/', views.prepare_order_page, name='prepare_order'),
+
     path('payment/', views.payment_page, name='payment_page'),
-    path('payment/', views.make_payment, name='payment'),
+    path('make-payment/', views.make_payment, name='payment'),
     path('initiate/', views.initiate, name='initiate'),
     path('callback/', views.callback, name='callback'),
     path('my-orders/', views.my_orders_page, name='cart'),

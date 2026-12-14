@@ -136,26 +136,14 @@ def prepare_order_page(request):
 
 
 def make_payment(request):
-    pending_order = request.session.get('pending_order')
+    if request.method != 'POST':
+        return redirect('payment_page')
 
-    if not pending_order:
-        messages.error(request, 'No pending order found. Please place your order again.')
-        return redirect('order')
-
-    if request.method == 'GET':
-        return render(request, 'payment_page.html', {
-            'order': pending_order
-        })
-
-    elif request.method == 'POST':
-
-        # Payment processing will happen here
-        messages.info(request, 'M-Pesa payment integration is not yet connected.')
-
-        return redirect('payment')
+    return initiate(request)
 
 
 # 4. M-Pesa Payment Page
+
 
 def payment_page(request):
     pending = request.session.get('pending_order')
@@ -164,145 +152,224 @@ def payment_page(request):
         messages.info(request, 'Please select a cake first.')
         return redirect('order_page')
 
-    if request.method == 'POST':
+    return render(request, 'payment_page.html', {
+        'order': pending
+    })
 
-        mpesa_number = request.POST.get('mpesa_number', '').strip()
 
-        if len(mpesa_number) != 10 or not mpesa_number.isdecimal():
-            messages.error(request, 'Please enter a valid 10-digit M-Pesa number.')
+
+def initiate(request):
+    pending_order = request.session.get('pending_order')
+
+    if not pending_order:
+        messages.error(request, 'No pending order found.')
+        return redirect('order_page')
+
+    cl = MpesaClient()
+
+    # Get the phone number entered by the customer
+    phone_number = pending_order['phone_number']
+
+    # Convert the phone number to Safaricom's required format
+    if phone_number.startswith('0'):
+        phone_number = '254' + phone_number[1:]
+    elif phone_number.startswith('+254'):
+        phone_number = phone_number[1:]
+
+    # Get the total amount from the customer's order
+    amount = int(float(pending_order['total_amount']))
+
+    if amount < 1:
+        messages.error(request, 'Invalid payment amount.')
+        return redirect('payment_page')
+
+    callback_url = 'https://freehand-goggles-jubilant.ngrok-free.dev/callback/'
+
+    try:
+        response = cl.stk_push(
+            phone_number,
+            amount,
+            'FluffyTreats',
+            'Cake Order Payment',
+            callback_url
+        )
+
+        m_id = response.merchant_request_id
+        c_id = response.checkout_request_id
+
+        if not m_id or not c_id:
+            messages.error(request, 'Unable to initiate M-Pesa payment.')
             return redirect('payment_page')
 
-        cake = get_object_or_404(
-            Cake,
-            id=pending['cake_id']
+        # Save payment details in the database
+        payment = Payment.objects.create(
+            mid=m_id,
+            cid=c_id,
+            phone=phone_number,
+            amount=amount,
+            order_data=pending_order
         )
 
-        flavor = get_object_or_404(
-            Flavor,
-            id=pending['flavor_id'],
-            is_available=True
-        )
-
-        quantity = pending['quantity']
-
-        if quantity > cake.in_stock:
-            messages.error(
-                request,
-                f'Sorry, there is not enough stock of {cake.get_size_display()}.'
-            )
-            return redirect('order_page')
-
-        # Simulated M-Pesa payment
-        checkout_id = 'ws_CO_' + ''.join(
-            random.choices(string.digits, k=12)
-        )
-
-        receipt_no = 'SL' + ''.join(
-            random.choices(string.ascii_uppercase + string.digits, k=8)
-        )
-
-        # Create the main order
-        order = Order.objects.create(
-            customer_name=pending['customer_name'],
-            phone_number=pending['phone_number'],
-            delivery_choice=pending['delivery_choice'],
-            delivery_address=pending['delivery_address'],
-            delivery_date=pending['delivery_date'],
-            delivery_time=pending['delivery_time'],
-            status='PAID',
-            mpesa_checkout_id=checkout_id,
-            mpesa_receipt_number=receipt_no,
-            is_paid=True,
-        )
-
-        # Create the individual cake item
-        OrderItem.objects.create(
-            order=order,
-            cake=cake,
-            flavor=flavor,
-            occasion=pending['occasion'],
-            cake_inscription=pending['cake_inscription'],
-            quantity=quantity,
-            unit_price=cake.price,
-        )
-
-        # Reduce available stock
-        cake.in_stock -= quantity
-        cake.save()
-
-        # Save order ID in the customer's session
-        ids = request.session.get('guest_order_ids', [])
-        ids.append(order.id)
-        request.session['guest_order_ids'] = ids
-
-        # Clear the pending order
-        del request.session['pending_order']
+        # Remember this payment in the customer's browser session
+        guest_payment_ids = request.session.get('guest_payment_ids', [])
+        guest_payment_ids.append(payment.id)
+        request.session['guest_payment_ids'] = guest_payment_ids
 
         messages.success(
             request,
-            f'Payment Received! M-Pesa Receipt {receipt_no} confirmed. '
-            f'Order #{order.id} has been created!'
+            'M-Pesa prompt sent. Please check your phone.'
         )
 
-        return redirect('home_page')
+        return redirect('payment_page')
 
-    return render(request, 'payment_page.html', {'order': pending})
-def initiate(request):
-    cl = MpesaClient()
-    phone_number = '0702284306'
-    amount = 1
-    account_reference = 'reference'
-    transaction_desc = 'Description'
-    callback_url = 'https://freehand-goggles-jubilant.ngrok-free.dev/callback/'
-    response = cl.stk_push(phone_number, amount, account_reference, transaction_desc, callback_url)
-    m_id = response.merchant_request_id
-    c_id = response.checkout_request_id
-    Payment.objects.create(amount=amount, mid=m_id, cid=c_id, phone=phone_number)
-    error_code = response.error_code
-    print(error_code, m_id, c_id)
-    return HttpResponse(response)
+    except Exception as e:
+        print('MPESA INITIATION ERROR:', e)
+        messages.error(
+            request,
+            'Unable to initiate payment. Please try again.'
+        )
+        return redirect('payment_page')
+
+
 
 
 @csrf_exempt
 def callback(request):
-    if request.method == 'POST':
+    if request.method != 'POST':
+        return JsonResponse({'message': 'Callback URL is working'})
+
+    try:
         result = json.loads(request.body)
-        print(result)
 
-        mid = result["Body"]["stkCallback"]["MerchantRequestID"]
-        cid = result["Body"]["stkCallback"]["CheckoutRequestID"]
-        code = result["Body"]["stkCallback"]["ResultCode"]
+        stk_callback = result['Body']['stkCallback']
 
-        print(f"From Callback Result {mid} {cid} {code}")
+        mid = stk_callback['MerchantRequestID']
+        cid = stk_callback['CheckoutRequestID']
+        code = stk_callback['ResultCode']
 
-        p = Payment.objects.filter(
-            mid=mid,
-            cid=cid
-        ).first()
+        print(f'From Callback Result {mid} {cid} {code}')
 
-        if p and code == 0:
-            p.status = True
-            p.save()
+        p = Payment.objects.filter(mid=mid, cid=cid).first()
 
-        return JsonResponse({"message": "Successfully received"})
+        if not p:
+            print('Payment record not found.')
+            return JsonResponse({'message': 'Payment not found'})
 
-    return JsonResponse({"message": "Callback URL is working"})
+        if code != 0:
+            print('Payment was unsuccessful.')
+            return JsonResponse({'message': 'Payment unsuccessful'})
+
+        # Prevent processing the same successful callback twice
+        if p.status:
+            return JsonResponse({'message': 'Payment already processed'})
+
+        metadata = stk_callback['CallbackMetadata']['Item']
+
+        receipt_number = None
+
+        for item in metadata:
+            if item['Name'] == 'MpesaReceiptNumber':
+                receipt_number = item['Value']
+
+        if not receipt_number:
+            return JsonResponse({'message': 'Receipt number missing'})
+
+        order_data = p.order_data
+
+        cake = Cake.objects.get(id=order_data['cake_id'])
+        flavor = Flavor.objects.get(id=order_data['flavor_id'])
+
+        quantity = int(order_data['quantity'])
+
+        if quantity > cake.in_stock:
+            print('Insufficient cake stock.')
+            return JsonResponse({'message': 'Insufficient stock'})
+
+        # Create the order only after successful payment
+        from django.db import transaction
+
+        with transaction.atomic():
+            order = Order.objects.create(
+                customer_name=order_data['customer_name'],
+                phone_number=order_data['phone_number'],
+                delivery_choice=order_data['delivery_choice'],
+                delivery_address=order_data['delivery_address'],
+                delivery_date=order_data['delivery_date'] or None,
+                delivery_time=order_data['delivery_time'] or None,
+                status='PAID',
+                mpesa_checkout_id=cid,
+                mpesa_receipt_number=receipt_number,
+                is_paid=True
+            )
+
+            OrderItem.objects.create(
+                order=order,
+                cake=cake,
+                flavor=flavor,
+                occasion=order_data['occasion'],
+                cake_inscription=order_data['cake_inscription'],
+                quantity=quantity,
+                unit_price=Decimal(str(order_data['price']))
+            )
+
+            cake.in_stock -= quantity
+            cake.save()
+
+        p.status = True
+        p.code = receipt_number
+
+        p.order_data['created_order_id'] = order.id
+
+        p.save()
+
+        print(f'ORDER #{order.id} CREATED SUCCESSFULLY')
+
+        return JsonResponse({'message': 'Payment and order processed successfully'})
+
+    except Exception as e:
+        print('CALLBACK PROCESSING ERROR:', e)
+        return JsonResponse({'message': 'Callback processing failed'}, status=500)
 
 # 5. My Orders Page (Opened via the myorders button)
 
+
 def my_orders_page(request):
+    # Existing orders stored in the customer's session
     guest_order_ids = request.session.get('guest_order_ids', [])
 
+    # Payments initiated by this customer's browser
+    guest_payment_ids = request.session.get('guest_payment_ids', [])
+
+    # Get successfully paid transactions
+    successful_payments = Payment.objects.filter(
+        id__in=guest_payment_ids,
+        status=True
+    )
+
+    # Retrieve order IDs saved by the callback
+    callback_order_ids = [
+        payment.order_data.get('created_order_id')
+        for payment in successful_payments
+        if payment.order_data.get('created_order_id')
+    ]
+
+    # Combine both sets of order IDs without duplicates
+    all_order_ids = list(set(guest_order_ids + callback_order_ids))
+
     my_orders = Order.objects.filter(
-        id__in=guest_order_ids
-    ).prefetch_related('items__cake', 'items__flavor').order_by('-created_at')
+        id__in=all_order_ids
+    ).prefetch_related(
+        'items__cake',
+        'items__flavor'
+    ).order_by('-created_at')
 
     context = {
         'my_orders': my_orders,
-        'order_count': len(guest_order_ids),
+        'order_count': my_orders.count(),
     }
 
     return render(request, 'my_orders_page.html', context)
+
 
 
 # 6. Staff login page
